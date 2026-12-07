@@ -100,6 +100,10 @@ body:before{content:"";position:fixed;inset:0;background:radial-gradient(circle 
 .btn.green:hover{box-shadow:0 0 18px rgba(67,230,163,.2)}
 .btn.red-btn{border-color:rgba(255,107,114,.4);color:#ffb8bc;background:rgba(72,19,27,.5)}
 .btn.red-btn:hover{box-shadow:0 0 18px rgba(255,107,114,.2)}
+/* 只看最新：切换键（激活态高亮，2026-12-07 内部 提出） */
+.btn.latest{border-color:rgba(63,233,151,.5);color:#c8ffe4;background:rgba(9,52,39,.5)}
+.btn.latest:hover{box-shadow:0 0 18px rgba(63,233,151,.28)}
+.btn.latest.on{border-color:rgba(63,233,151,.95);color:#eafff5;background:rgba(16,92,66,.9);box-shadow:0 0 14px rgba(63,233,151,.45)}
 .chips{display:flex;gap:7px;flex-wrap:wrap;margin-top:12px}
 .chips .lbl{align-self:center;color:var(--muted);font-size:clamp(9px,.68vw,11px);font-weight:800;letter-spacing:.1em;margin-right:2px}
 .chip{padding:5px 11px;border:1px solid rgba(148,163,184,.24);border-radius:999px;color:#c3cfe4;background:rgba(255,255,255,.03);font-size:clamp(9.5px,.7vw,12px);cursor:pointer;user-select:none;transition:.13s}
@@ -446,7 +450,7 @@ details.more .sum-full{margin-top:8px;padding-top:8px;border-top:1px dashed rgba
   </div>
   <div class="top-side">
     <div class="thesis">扫描税务总局法规库 / 出口退税网 / shui5 / 海关总署 / 央行·美联储·欧央行·日央行，<br>按跨境电商关键词权重评分，<b>A级政策实时预警</b></div>
-    <div class="build-stamp" title="用于确认看板是否为最新版本">构建 v2026-11-09.5〔P7 升级为六模块闭环操作台〕</div>
+    <div class="build-stamp" title="用于确认看板是否为最新版本">构建 v2026-12-07.1〔资讯流新增「只看最新」筛选键〕</div>
     <div class="stat-boxes">
       <div class="stat-box red"><b id="statA">-</b><span>A级预警</span></div>
       <div class="stat-box"><b id="statTotal">-</b><span>收录政策</span></div>
@@ -478,6 +482,7 @@ details.more .sum-full{margin-top:8px;padding-top:8px;border-top:1px dashed rgba
         <p class="sub">A/B/C 沿用税务评分口径（≥20 为 A）· 悬停暂停 · 点击标题查看原文</p>
       </div>
       <div class="actions">
+        <button class="btn latest" id="btnLatestTax" type="button" title="点击后按抓取时间倒序，仅显示最近3天新增；再点恢复全部">🕒 只看最新</button>
         <button class="btn" id="btnRefreshTax" type="button">重置筛选并刷新</button>
         <button class="btn ai" id="btnAITax" type="button">复制 AI 简报提示词</button>
       </div>
@@ -517,6 +522,7 @@ details.more .sum-full{margin-top:8px;padding-top:8px;border-top:1px dashed rgba
         <p class="sub">中美欧加墨日等站点国家海关 / 关税 / 清关政策 · <b style="color:var(--red)">A=关务重点</b>（关税/清关强制合规）</p>
       </div>
       <div class="actions">
+        <button class="btn latest" id="btnLatestCus" type="button" title="点击后按抓取时间倒序，仅显示最近3天新增；再点恢复全部">🕒 只看最新</button>
         <button class="btn" id="btnRefreshCus" type="button">重置筛选并刷新</button>
         <button class="btn ai" id="btnAICus" type="button">复制 AI 简报提示词</button>
       </div>
@@ -556,6 +562,7 @@ details.more .sum-full{margin-top:8px;padding-top:8px;border-top:1px dashed rgba
         <p class="sub">亚马逊/沃尔玛/美客多平台规则 · CPSC 等境外机构与第三方资讯 · <b style="color:var(--red)">A=高影响合规</b>（强制限期/召回/禁售/准入受限）</p>
       </div>
       <div class="actions">
+        <button class="btn latest" id="btnLatestPla" type="button" title="点击后按抓取时间倒序，仅显示最近3天新增；再点恢复全部">🕒 只看最新</button>
         <button class="btn" id="btnRefreshPla" type="button">重置筛选并刷新</button>
         <button class="btn ai" id="btnAIPla" type="button">复制 AI 简报提示词</button>
       </div>
@@ -595,6 +602,7 @@ details.more .sum-full{margin-top:8px;padding-top:8px;border-top:1px dashed rgba
         <p class="sub">央行/美联储/欧央行/日央行 · 美元/欧元/英镑/日元汇率走势 · <b style="color:var(--red)">A=主要货币汇率重点</b>（美元·欧元·英镑·日元汇率波动）</p>
       </div>
       <div class="actions">
+        <button class="btn latest" id="btnLatestForex" type="button" title="点击后按抓取时间倒序，仅显示最近3天新增；再点恢复全部">🕒 只看最新</button>
         <button class="btn" id="btnRefreshForex" type="button">重置筛选并刷新</button>
         <button class="btn ai" id="btnAIForex" type="button">复制 AI 简报提示词</button>
       </div>
@@ -1644,12 +1652,12 @@ function boardOf(it){
   return "pla";
 }
 const CFG={
-  tax:{alert:"alertZoneTax",lv:"lvChipsTax",cat:"catChipsTax",list:"newsListTax",scroller:"scrollerTax",meta:"streamMetaTax",bars:"lvBarsTax",kv:"kvStatsTax",snap:"snapStatsTax",btnR:"btnRefreshTax",btnA:"btnAITax",title:"税务政策"},
-  cus:{alert:"alertZoneCus",lv:"lvChipsCus",cat:"catChipsCus",list:"newsListCus",scroller:"scrollerCus",meta:"streamMetaCus",bars:"lvBarsCus",kv:"kvStatsCus",snap:"snapStatsCus",btnR:"btnRefreshCus",btnA:"btnAICus",title:"海关清关"},
-  pla:{alert:"alertZonePla",lv:"lvChipsPla",cat:"catChipsPla",list:"newsListPla",scroller:"scrollerPla",meta:"streamMetaPla",bars:"lvBarsPla",kv:"kvStatsPla",snap:"snapStatsPla",btnR:"btnRefreshPla",btnA:"btnAIPla",title:"平台与合规"},
-  forex:{alert:"alertZoneForex",lv:"lvChipsForex",cat:"catChipsForex",list:"newsListForex",scroller:"scrollerForex",meta:"streamMetaForex",bars:"lvBarsForex",kv:"kvStatsForex",snap:"snapStatsForex",btnR:"btnRefreshForex",btnA:"btnAIForex",title:"外汇汇率"}
+  tax:{alert:"alertZoneTax",lv:"lvChipsTax",cat:"catChipsTax",list:"newsListTax",scroller:"scrollerTax",meta:"streamMetaTax",bars:"lvBarsTax",kv:"kvStatsTax",snap:"snapStatsTax",btnR:"btnRefreshTax",btnA:"btnAITax",btnL:"btnLatestTax",title:"税务政策"},
+  cus:{alert:"alertZoneCus",lv:"lvChipsCus",cat:"catChipsCus",list:"newsListCus",scroller:"scrollerCus",meta:"streamMetaCus",bars:"lvBarsCus",kv:"kvStatsCus",snap:"snapStatsCus",btnR:"btnRefreshCus",btnA:"btnAICus",btnL:"btnLatestCus",title:"海关清关"},
+  pla:{alert:"alertZonePla",lv:"lvChipsPla",cat:"catChipsPla",list:"newsListPla",scroller:"scrollerPla",meta:"streamMetaPla",bars:"lvBarsPla",kv:"kvStatsPla",snap:"snapStatsPla",btnR:"btnRefreshPla",btnA:"btnAIPla",btnL:"btnLatestPla",title:"平台与合规"},
+  forex:{alert:"alertZoneForex",lv:"lvChipsForex",cat:"catChipsForex",list:"newsListForex",scroller:"scrollerForex",meta:"streamMetaForex",bars:"lvBarsForex",kv:"kvStatsForex",snap:"snapStatsForex",btnR:"btnRefreshForex",btnA:"btnAIForex",btnL:"btnLatestForex",title:"外汇汇率"}
 };
-const st={tax:{lv:"全部",cat:"全部"},cus:{lv:"全部",cat:"全部"},pla:{lv:"全部",cat:"全部"},forex:{lv:"全部",cat:"全部"}};
+const st={tax:{lv:"全部",cat:"全部",latest:false},cus:{lv:"全部",cat:"全部",latest:false},pla:{lv:"全部",cat:"全部",latest:false},forex:{lv:"全部",cat:"全部",latest:false}};
 const itemsOf=b=>TAX_NEWS.filter(i=>boardOf(i)===b);
 /* ===== 新增未读标识（绿色 NEW）：72h 窗口 + 本机已读记录 ===== */
 const NEW_WINDOW_MS=3*24*3600*1000;
@@ -1747,7 +1755,16 @@ const hitCompany=t=>COMPANY_LINES.some(x=>t.indexOf(x)>=0);
 const hitOff=t=>OFF_LINES.some(x=>t.indexOf(x)>=0);
 const rawSortedOf=b=>itemsOf(b).slice().sort((a,b)=>(b.score-a.score)||((b.eff||0)-(a.eff||0)));
 const sortedOf=b=>rawSortedOf(b).map(i=>({...i,lv:boardLvOf(i,b)}));
-const filteredOf=b=>sortedOf(b).filter(it=>(st[b].lv==="全部"||it.lv===st[b].lv)&&(st[b].cat==="全部"||it.cat===st[b].cat));
+/* 「只看最新」口径（2026-12-07 内部 提出）：以数据集内最大抓取时间为锚，往前 LATEST_DAYS 天；
+   按抓取时间倒序置顶，避免用户逐条找最新。锚取数据而非本机时钟，跨日/离线打开仍稳定。 */
+const LATEST_DAYS=3;
+function latestCutoffMs(){let mx=0;try{TAX_NEWS.forEach(i=>{const a=i.at||0;if(a>mx)mx=a;});}catch(e){}return mx-LATEST_DAYS*24*3600*1000;}
+const filteredOf=b=>{
+  let arr=sortedOf(b);
+  const cut=latestCutoffMs();
+  if(st[b].latest)arr=arr.filter(it=>(it.at||0)>=cut).sort((a,c)=>(c.at||0)-(a.at||0)||(c.score-a.score));
+  return arr.filter(it=>(st[b].lv==="全部"||it.lv===st[b].lv)&&(st[b].cat==="全部"||it.cat===st[b].cat));
+};
 
 /* ===== P6 部门视图（2026-11-09 新增，内部 提出）：按税务组/资金组/分析组归集 + 事件线归并 =====
    归集口径（内部 2026-11-09 确认）：
@@ -2486,8 +2503,8 @@ function jumpToItem(b,key){
   }
   const clearHit=()=>list.querySelectorAll(".locate-hit").forEach(el=>el.classList.remove("locate-hit"));
   if(!hit){
-    // 该条目被「级别 / 类别」筛选隐藏：清筛选重渲染后再定位
-    st[b].lv="全部";st[b].cat="全部";
+    // 该条目被「级别 / 类别 / 只看最新」筛选隐藏：清筛选重渲染后再定位
+    st[b].lv="全部";st[b].cat="全部";st[b].latest=false;
     _pendingLocate={b:b,key:key};renderBoard(b);
     toast("已清除筛选，正在定位该条资讯…");
     return;
@@ -2669,7 +2686,10 @@ function renderBoard(b){
   }
   if(scrollerEl)scrollerEl.scrollTop=0;
   startAutoScroll(b,scrollerEl,panel);
-  $(cfg.meta).textContent="显示 "+list.length+" / "+itemsOf(b).length+" 条（"+cfg.title+"）· 数据快照 "+SNAPSHOT.updatedAt+" · 来源："+SNAPSHOT.source;
+  /* 只看最新按钮态 + 元信息提示（2026-12-07） */
+  const btnL=$(cfg.btnL);
+  if(btnL){btnL.classList.toggle("on",!!st[b].latest);btnL.textContent=st[b].latest?"🕒 最新·近"+LATEST_DAYS+"天":"🕒 只看最新";btnL.title=st[b].latest?"当前：按抓取时间倒序，仅显示最近"+LATEST_DAYS+"天新增；点击恢复全部":"点击后按抓取时间倒序，仅显示最近"+LATEST_DAYS+"天新增";}
+  $(cfg.meta).textContent="显示 "+list.length+" / "+itemsOf(b).length+" 条（"+cfg.title+"）"+(st[b].latest?" · 🕒最新优先（近"+LATEST_DAYS+"天，按抓取时间倒序）":"")+" · 数据快照 "+SNAPSHOT.updatedAt+" · 来源："+SNAPSHOT.source;
   const alertEl=$(cfg.alert);
   if(alertEl){
     alertEl.innerHTML=alertsHtml(sorted);
@@ -2741,9 +2761,10 @@ function copyText(txt){
   if(navigator.clipboard&&window.isSecureContext){return navigator.clipboard.writeText(txt);}
   return new Promise(res=>{const ta=document.createElement("textarea");ta.value=txt;ta.style.position="fixed";ta.style.opacity="0";document.body.appendChild(ta);ta.select();document.execCommand("copy");document.body.removeChild(ta);res();});
 }
-["tax","cus","pla"].forEach(b=>{
-  $(CFG[b].btnR).onclick=()=>{st[b].lv="全部";st[b].cat="全部";renderBoard(b);toast("已重置"+CFG[b].title+"筛选并重新渲染");};
+["tax","cus","pla","forex"].forEach(b=>{
+  $(CFG[b].btnR).onclick=()=>{st[b].lv="全部";st[b].cat="全部";st[b].latest=false;renderBoard(b);toast("已重置"+CFG[b].title+"筛选（含最新模式）并重新渲染");};
   $(CFG[b].btnA).onclick=()=>copyText(buildPrompt(b)).then(()=>toast("AI 简报提示词已复制（"+CFG[b].title+"）"));
+  $(CFG[b].btnL).onclick=()=>{st[b].latest=!st[b].latest;renderBoard(b);toast(st[b].latest?CFG[b].title+"：已切换为「只看最新」（近"+LATEST_DAYS+"天，按抓取时间倒序）":CFG[b].title+"：已恢复全部条目（按评分排序）");};
 });
 
 function activeBoard(){const b=document.querySelector(".tab-btn.active");return b?b.dataset.tab:"tax";}
